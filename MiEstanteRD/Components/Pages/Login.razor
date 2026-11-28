@@ -1,0 +1,59 @@
+@page "/Login"
+@layout LoginLayout
+@inject UsuariosService UsuariosService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Iniciar Sesión - Mi Estante RD</PageTitle>
+
+<div class="lm-auth-card" style="position:relative; width:100%; max-width:460px; margin-top:70px; padding:84px 40px 34px; background:rgba(30,41,59,0.55); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1.5px solid rgba(255,255,255,0.35); border-radius:28px; box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+    <div style="text-align:center; margin-bottom:28px;">
+        <div class="lm-login-logo-container" style="position:absolute; top:-70px; left:50%; margin:0 0 0 -70px; width:140px; height:140px; border-radius:50%; overflow:hidden; background:#0B111E; border:2px solid rgba(255,255,255,0.25); box-shadow:0 0 25px rgba(37,99,235,0.35);">
+            <img src="logo.jpg" alt="Mi Estante RD" class="lm-login-logo-img" width="140" height="140" style="width:140px; height:140px; max-width:none; object-fit:cover; border-radius:50%; display:block;" />
+        </div>
+        <h2 style="margin:8px 0 4px;">Mi Estante RD</h2>
+        <p style="color:var(--lm-muted); margin:0; font-size:0.9rem;">Inicia sesión para continuar</p>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <label class="lm-label">Correo electrónico</label>
+        <input type="email" class="lm-input" @bind="Correo" placeholder="correo@ejemplo.com" />
+    </div>
+
+    <div style="margin-bottom:24px;">
+        <label class="lm-label">Contraseña</label>
+        <input type="password" class="lm-input" @bind="Clave" placeholder="••••••••" />
+    </div>
+
+    <button class="lm-btn-primary" style="width:100%; justify-content:center; padding:12px;" @onclick="Entrar">
+        Iniciar Sesión
+    </button>
+
+    <div style="text-align:center; margin-top:18px; font-size:0.88rem; color:var(--lm-muted);">
+        ¿No tienes cuenta? <a href="/Registro" style="color:var(--lm-primary-hover); font-weight:600;">Regístrate</a>
+    </div>
+
+    <div style="text-align:center; margin-top:12px; font-size:0.82rem; color:var(--lm-muted);">
+        <a href="/">Volver al catálogo</a>
+    </div>
+</div>
+
+@code {
+    private string Correo = string.Empty;
+    private string Clave = string.Empty;
+
+    private async Task Entrar()
+    {
+        var usuario = await UsuariosService.Autenticar(Correo.Trim(), Clave);
+        if (usuario == null)
+        {
+            UiState.Notificar("Correo o contraseña incorrectos", "error");
+            return;
+        }
+
+        Sesion.IniciarSesion(usuario);
+        UiState.Notificar($"Bienvenido, {usuario.Nombre}");
+        Nav.NavigateTo(usuario.Rol == "Admin" ? "/Admin/Dashboard" : "/");
+    }
+}
