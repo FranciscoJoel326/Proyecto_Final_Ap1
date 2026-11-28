@@ -1,0 +1,120 @@
+@page "/Admin/MetodosPago"
+@inject MetodosPagoService MetodosPagoService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Métodos de Pago - Mi Estante RD</PageTitle>
+
+<ReporteEncabezado Titulo="Reporte de Métodos de Pago" Filtros="@FiltrosTexto" />
+
+<div class="lm-toolbar">
+    <input class="lm-pill-input" @bind="Busqueda" @bind:event="oninput" placeholder="Buscar método de pago..." />
+    <BotonImprimir />
+</div>
+
+<div class="lm-card lm-no-print" style="margin-bottom:20px;">
+    <EditForm Model="Metodo" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; align-items:end;">
+            <div>
+                <label class="lm-label">Nombre</label>
+                <InputText class="lm-input" @bind-Value="Metodo.Nombre" />
+                <ValidationMessage For="() => Metodo.Nombre" />
+            </div>
+            <div>
+                <label class="lm-label">Descripción</label>
+                <InputText class="lm-input" @bind-Value="Metodo.Descripcion" />
+                <ValidationMessage For="() => Metodo.Descripcion" />
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="submit" class="lm-btn-primary">@(Metodo.MetodoPagoId == 0 ? "Guardar" : "Actualizar")</button>
+                @if (Metodo.MetodoPagoId > 0)
+                {
+                    <button type="button" class="lm-btn-secondary" @onclick="() => Metodo = new()">Cancelar</button>
+                }
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<div class="lm-card">
+    <div class="lm-table-wrap">
+        <table class="lm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th class="lm-no-print">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Filtrados)
+                {
+                    <tr>
+                        <td>#@m.MetodoPagoId.ToString("D3")</td>
+                        <td>@m.Nombre</td>
+                        <td>@m.Descripcion</td>
+                        <td class="lm-no-print" style="display:flex; gap:8px;">
+                            <button class="lm-btn-edit" @onclick="() => Editar(m)"><i class="bi bi-pencil-square"></i></button>
+                            <button class="lm-btn-danger" @onclick="() => Eliminar(m.MetodoPagoId)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div style="margin-top:16px; color:var(--lm-muted); font-size:0.88rem;">Cantidad: @Filtrados.Count()</div>
+</div>
+
+@code {
+    private List<MetodoPago> Lista = new();
+    private MetodoPago Metodo = new();
+    private string Busqueda = string.Empty;
+
+    private string FiltrosTexto => string.IsNullOrWhiteSpace(Busqueda) ? string.Empty : $"Búsqueda: {Busqueda}";
+
+    private IEnumerable<MetodoPago> Filtrados => Lista.Where(m =>
+        string.IsNullOrWhiteSpace(Busqueda) ||
+        m.Nombre.Contains(Busqueda, StringComparison.OrdinalIgnoreCase) ||
+        m.Descripcion.Contains(Busqueda, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin) { Nav.NavigateTo("/Login"); return; }
+        UiState.SetTitulo("Métodos de Pago");
+        await Cargar();
+    }
+
+    private async Task Cargar() => Lista = await MetodosPagoService.Listar(m => m.MetodoPagoId > 0);
+
+    private void Editar(MetodoPago item) => Metodo = new MetodoPago { MetodoPagoId = item.MetodoPagoId, Nombre = item.Nombre, Descripcion = item.Descripcion };
+
+    private async Task Guardar()
+    {
+        if (await MetodosPagoService.Guardar(Metodo))
+        {
+            Metodo = new();
+            await Cargar();
+            UiState.Notificar("Método de pago guardado");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo guardar: el nombre ya existe o es inválido", "error");
+        }
+    }
+
+    private async Task Eliminar(int id)
+    {
+        if (await MetodosPagoService.Eliminar(id))
+        {
+            await Cargar();
+            UiState.Notificar("Método de pago eliminado");
+        }
+        else
+        {
+            UiState.Notificar("No se puede eliminar: hay pedidos que usan este método de pago", "error");
+        }
+    }
+}
