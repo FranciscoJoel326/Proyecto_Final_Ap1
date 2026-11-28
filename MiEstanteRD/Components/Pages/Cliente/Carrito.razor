@@ -1,0 +1,142 @@
+@page "/Cliente/Carrito"
+@inject CarritoService carritoSvc
+@inject SesionService Sesion
+@inject PedidosService PedidosService
+@inject MetodosPagoService MetodosPagoService
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Mi Carrito - Mi Estante RD</PageTitle>
+
+<div class="lm-card">
+    @if (!carritoSvc.Items.Any())
+    {
+        <div style="text-align:center; padding:42px 16px;">
+            <i class="bi bi-cart-x" style="font-size:2.6rem; color:var(--lm-muted);"></i>
+            <h3 style="margin:12px 0 6px;">Tu carrito está vacío</h3>
+            <p style="color:var(--lm-muted); margin-bottom:20px;">Explora el catálogo y agrega tus libros favoritos.</p>
+            <a href="/" class="lm-btn-primary">Ir al Catálogo</a>
+        </div>
+    }
+    else
+    {
+        <div class="lm-table-wrap">
+            <table class="lm-table">
+                <thead>
+                    <tr>
+                        <th>Libro</th>
+                        <th>Precio</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in carritoSvc.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div style="font-weight:600;">@item.Libro.Titulo</div>
+                                <div style="font-size:0.8rem; color:var(--lm-muted);">@item.Libro.Autor</div>
+                            </td>
+                            <td>RD$ @item.Libro.PrecioVenta.ToString("N2")</td>
+                            <td>
+                                <div class="lm-qty-box">
+                                    <button class="lm-qty-btn" @onclick="() => carritoSvc.ActualizarCantidad(item.Libro.LibroId, item.Cantidad - 1)">-</button>
+                                    <span>@item.Cantidad</span>
+                                    <button class="lm-qty-btn" @onclick="() => carritoSvc.ActualizarCantidad(item.Libro.LibroId, item.Cantidad + 1)">+</button>
+                                </div>
+                            </td>
+                            <td style="font-weight:600;">RD$ @item.Subtotal.ToString("N2")</td>
+                            <td>
+                                <button class="lm-btn-danger" @onclick="() => carritoSvc.Quitar(item.Libro.LibroId)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:24px;">
+            <div>
+                <label class="lm-label">Dirección de entrega</label>
+                <input class="lm-input" @bind="DireccionEntrega" placeholder="Calle, sector, referencia..." />
+            </div>
+            <div>
+                <label class="lm-label">Método de pago</label>
+                <select class="lm-input" @bind="MetodoPago">
+                    @foreach (var m in Metodos)
+                    {
+                        <option value="@m.Nombre">@m.Nombre</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-top:26px; padding-top:20px; border-top:1px solid var(--lm-border);">
+            <div style="font-size:1.25rem; font-weight:700;">Total: RD$ @carritoSvc.Total.ToString("N2")</div>
+            <div style="display:flex; gap:12px;">
+                <a href="/" class="lm-btn-secondary">Seguir comprando</a>
+                <button class="lm-btn-primary" @onclick="ConfirmarPedido">
+                    <i class="bi bi-check2-circle"></i> Confirmar Pedido
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string DireccionEntrega = string.Empty;
+    private string MetodoPago = "Efectivo";
+
+    private List<MetodoPago> Metodos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Metodos = await MetodosPagoService.Listar(m => m.MetodoPagoId > 0);
+        if (Metodos.Any() && !Metodos.Any(m => m.Nombre == MetodoPago))
+            MetodoPago = Metodos.First().Nombre;
+
+        UiState.SetTitulo("Mi Carrito");
+        DireccionEntrega = Sesion.UsuarioActual?.Direccion ?? string.Empty;
+    }
+
+    private async Task ConfirmarPedido()
+    {
+        if (!Sesion.EstaAutenticado || Sesion.UsuarioActual == null)
+        {
+            UiState.Notificar("Inicia sesión para completar tu compra", "error");
+            Nav.NavigateTo("/Login");
+            return;
+        }
+
+        var pedido = new Pedido
+        {
+            UsuarioId = Sesion.UsuarioActual.UsuarioId,
+            Fecha = DateTime.Now,
+            Estado = "Pendiente",
+            DireccionEntrega = DireccionEntrega,
+            MetodoPago = MetodoPago,
+            Detalles = carritoSvc.Items.Select(i => new PedidoDetalle
+            {
+                LibroId = i.Libro.LibroId,
+                Cantidad = i.Cantidad,
+                PrecioUnitario = i.Libro.PrecioVenta
+            }).ToList()
+        };
+
+        var (ok, mensaje) = await PedidosService.Guardar(pedido);
+        if (ok)
+        {
+            carritoSvc.Limpiar();
+            UiState.Notificar("Pedido registrado en estado Pendiente");
+            Nav.NavigateTo("/Cliente/MisPedidos");
+        }
+        else
+        {
+            UiState.Notificar(string.IsNullOrWhiteSpace(mensaje) ? "Error al registrar el pedido" : mensaje, "error");
+        }
+    }
+}
