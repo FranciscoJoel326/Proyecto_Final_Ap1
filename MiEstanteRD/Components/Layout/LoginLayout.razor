@@ -1,0 +1,11 @@
+@inherits LayoutComponentBase
+@inject UiStateService UiState
+
+<div class="lm-auth-wrap">
+    @Body
+</div>
+
+@if (UiState.MostrarToast)
+{
+    <div class="lm-toast @UiState.TipoToast">@UiState.MensajeToast</div>
+}
