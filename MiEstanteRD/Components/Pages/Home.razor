@@ -1,0 +1,114 @@
+@page "/"
+@inject LibrosService LibrosService
+@inject CategoriasService CategoriasService
+@inject CarritoService Carrito
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Catálogo - Mi Estante RD</PageTitle>
+
+<div class="lm-cat-bar-wrap">
+    <div class="lm-cat-bar">
+        <button class="lm-cat-pill @(CategoriaSeleccionada == 0 ? "active" : "")" @onclick="() => FiltrarCategoria(0)">
+            Todas
+        </button>
+        @foreach (var cat in Categorias)
+        {
+            <button class="lm-cat-pill @(CategoriaSeleccionada == cat.CategoriaId ? "active" : "")" @onclick="() => FiltrarCategoria(cat.CategoriaId)">
+                @cat.Nombre
+            </button>
+        }
+    </div>
+</div>
+
+<div class="lm-toolbar">
+    <input class="lm-pill-input" style="min-width:260px;" @bind="Busqueda" @bind:event="oninput" placeholder="Buscar libro o autor..." />
+</div>
+
+<div class="lm-books-grid">
+    @foreach (var libro in LibrosFiltrados)
+    {
+        var qty = Cantidades.GetValueOrDefault(libro.LibroId, 1);
+        <div class="lm-book-card">
+            <div class="lm-book-top">
+                <span class="lm-stock-pill @(libro.Existencia == 0 ? "out" : libro.Existencia <= 5 ? "low" : "")">
+                    Disp: @libro.Existencia
+                </span>
+                <div class="lm-cover-box">
+                    @if (!string.IsNullOrWhiteSpace(libro.PortadaUrl))
+                    {
+                        <img src="@libro.PortadaUrl" alt="@libro.Titulo" />
+                    }
+                    else
+                    {
+                        <i class="bi bi-book"></i>
+                    }
+                </div>
+            </div>
+            <div class="lm-book-body">
+                <div class="lm-book-cat">@libro.Categoria?.Nombre</div>
+                <div class="lm-book-title">@libro.Titulo</div>
+                <div class="lm-book-author">@libro.Autor</div>
+            </div>
+            <div class="lm-book-footer">
+                <div style="font-weight:700; font-size:0.95rem;">RD$ @libro.PrecioVenta.ToString("N0")</div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="lm-qty-box">
+                        <button class="lm-qty-btn" @onclick="() => CambiarQty(libro.LibroId, -1, libro.Existencia)">-</button>
+                        <span style="font-size:0.85rem; min-width:16px; text-align:center;">@qty</span>
+                        <button class="lm-qty-btn" @onclick="() => CambiarQty(libro.LibroId, 1, libro.Existencia)">+</button>
+                    </div>
+                    <button class="lm-btn-primary" style="padding:7px 14px; font-size:0.8rem;" disabled="@(libro.Existencia == 0)" @onclick="() => AgregarAlCarrito(libro)">
+                        AÑADIR
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Libro> Libros = new();
+    private List<Categoria> Categorias = new();
+    private Dictionary<int, int> Cantidades = new();
+    private int CategoriaSeleccionada;
+    private string Busqueda = string.Empty;
+
+    private IEnumerable<Libro> LibrosFiltrados => Libros.Where(l =>
+        (CategoriaSeleccionada == 0 || l.CategoriaId == CategoriaSeleccionada) &&
+        (string.IsNullOrWhiteSpace(Busqueda) ||
+         l.Titulo.Contains(Busqueda, StringComparison.OrdinalIgnoreCase) ||
+         l.Autor.Contains(Busqueda, StringComparison.OrdinalIgnoreCase)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Sesion.EsAdmin)
+        {
+            Nav.NavigateTo("/Admin/Dashboard");
+            return;
+        }
+
+        UiState.SetTitulo("Catálogo");
+        Categorias = await CategoriasService.Listar(c => c.CategoriaId > 0);
+        Libros = await LibrosService.Listar(l => l.LibroId > 0);
+    }
+
+    private void FiltrarCategoria(int catId) => CategoriaSeleccionada = catId;
+
+    private void CambiarQty(int libroId, int delta, int max)
+    {
+        var actual = Cantidades.GetValueOrDefault(libroId, 1);
+        var nuevo = Math.Clamp(actual + delta, 1, Math.Max(1, max));
+        Cantidades[libroId] = nuevo;
+    }
+
+    private void AgregarAlCarrito(Libro libro)
+    {
+        var qty = Cantidades.GetValueOrDefault(libro.LibroId, 1);
+        if (Carrito.Agregar(libro, qty))
+            UiState.Notificar($"Agregado: {libro.Titulo} (x{qty})");
+        else
+            UiState.Notificar("No hay suficiente existencia disponible", "error");
+    }
+}
