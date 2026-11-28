@@ -1,0 +1,14 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <div class="lm-card" style="text-align:center; padding:48px;">
+                <h3>Página no encontrada</h3>
+                <a href="/" class="lm-btn-primary" style="margin-top:16px;">Ir al inicio</a>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>
