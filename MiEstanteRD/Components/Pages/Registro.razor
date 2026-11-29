@@ -1,0 +1,84 @@
+@page "/Registro"
+@layout LoginLayout
+@inject UsuariosService UsuariosService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Registro - Mi Estante RD</PageTitle>
+
+<div class="lm-auth-card">
+    <div style="text-align:center; margin-bottom:24px;">
+        <h2 style="margin:0 0 4px;">Crear Cuenta</h2>
+        <p style="color:var(--lm-muted); margin:0; font-size:0.9rem;">Regístrate como cliente en Mi Estante RD</p>
+    </div>
+
+    <EditForm Model="Usuario" OnValidSubmit="Registrar">
+        <DataAnnotationsValidator />
+
+        <div style="margin-bottom:14px;">
+            <label class="lm-label">Nombre completo</label>
+            <InputText class="lm-input" @bind-Value="Usuario.Nombre" />
+            <ValidationMessage For="() => Usuario.Nombre" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label class="lm-label">Correo electrónico</label>
+            <InputText class="lm-input" @bind-Value="Usuario.Correo" />
+            <ValidationMessage For="() => Usuario.Correo" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label class="lm-label">Contraseña</label>
+            <InputText type="password" class="lm-input" @bind-Value="Usuario.Clave" />
+            <ValidationMessage For="() => Usuario.Clave" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label class="lm-label">Teléfono</label>
+            <InputText class="lm-input" @bind-Value="Usuario.Telefono" />
+        </div>
+
+        <div style="margin-bottom:22px;">
+            <label class="lm-label">Dirección de entrega</label>
+            <InputText class="lm-input" @bind-Value="Usuario.Direccion" />
+        </div>
+
+        <button type="submit" class="lm-btn-primary" style="width:100%; justify-content:center; padding:12px;">
+            Registrarme
+        </button>
+    </EditForm>
+
+    <div style="text-align:center; margin-top:16px; font-size:0.88rem; color:var(--lm-muted);">
+        ¿Ya tienes cuenta? <a href="/Login" style="color:var(--lm-primary-hover); font-weight:600;">Inicia sesión</a>
+    </div>
+</div>
+
+@code {
+    private Usuario Usuario = new() { Rol = "Cliente" };
+
+    private async Task Registrar()
+    {
+        if (await UsuariosService.ExisteCorreo(Usuario.Correo))
+        {
+            UiState.Notificar("Ya existe una cuenta con ese correo", "error");
+            return;
+        }
+
+        Usuario.Rol = "Cliente";
+        Usuario.FechaRegistro = DateTime.Now;
+        var guardado = await UsuariosService.Guardar(Usuario);
+
+        if (guardado)
+        {
+            var autenticado = await UsuariosService.Autenticar(Usuario.Correo, Usuario.Clave);
+            if (autenticado != null) Sesion.IniciarSesion(autenticado);
+            UiState.Notificar("Cuenta creada correctamente");
+            Nav.NavigateTo("/");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo registrar la cuenta", "error");
+        }
+    }
+}
