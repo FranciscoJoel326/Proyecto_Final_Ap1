@@ -16,9 +16,9 @@ public class PedidoDetalle
     [ForeignKey("LibroId")]
     public Libro? Libro { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "La cantidad debe ser mayor a 0")]
+    [Range(1, 10000, ErrorMessage = "La cantidad debe estar entre 1 y 10,000")]
     public int Cantidad { get; set; }
 
-    [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser mayor a 0")]
+    [Range(0.01, 1000000, ErrorMessage = "El precio debe estar entre 0.01 y 1,000,000")]
     public decimal PrecioUnitario { get; set; }
 }
