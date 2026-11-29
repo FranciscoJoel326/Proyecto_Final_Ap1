@@ -1,0 +1,113 @@
+@page "/Admin/Editoras"
+@inject EditorasService EditorasService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Editoras - Mi Estante RD</PageTitle>
+
+<ReporteEncabezado Titulo="Reporte de Editoras" />
+
+<div class="lm-toolbar">
+    <BotonImprimir />
+</div>
+
+<div class="lm-card lm-no-print" style="margin-bottom:20px;">
+    <EditForm Model="Editora" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; align-items:end;">
+            <div>
+                <label class="lm-label">Nombre</label>
+                <InputText class="lm-input" @bind-Value="Editora.Nombre" />
+                <ValidationMessage For="() => Editora.Nombre" />
+            </div>
+            <div>
+                <label class="lm-label">Teléfono</label>
+                <InputText class="lm-input" @bind-Value="Editora.Telefono" />
+            </div>
+            <div>
+                <label class="lm-label">País</label>
+                <InputText class="lm-input" @bind-Value="Editora.Pais" />
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="submit" class="lm-btn-primary">@(Editora.EditoraId == 0 ? "Guardar" : "Actualizar")</button>
+                @if (Editora.EditoraId > 0)
+                {
+                    <button type="button" class="lm-btn-secondary" @onclick="() => Editora = new()">Cancelar</button>
+                }
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<div class="lm-card">
+    <div class="lm-table-wrap">
+        <table class="lm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>País</th>
+                    <th class="lm-no-print">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Lista)
+                {
+                    <tr>
+                        <td>#@e.EditoraId.ToString("D3")</td>
+                        <td>@e.Nombre</td>
+                        <td>@e.Telefono</td>
+                        <td>@e.Pais</td>
+                        <td class="lm-no-print" style="display:flex; gap:8px;">
+                            <button class="lm-btn-edit" @onclick="() => Editar(e)"><i class="bi bi-pencil-square"></i></button>
+                            <button class="lm-btn-danger" @onclick="() => Eliminar(e.EditoraId)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Editora> Lista = new();
+    private Editora Editora = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin) { Nav.NavigateTo("/Login"); return; }
+        UiState.SetTitulo("Editoras");
+        Lista = await EditorasService.Listar(e => e.EditoraId > 0);
+    }
+
+    private void Editar(Editora item) => Editora = new Editora { EditoraId = item.EditoraId, Nombre = item.Nombre, Telefono = item.Telefono, Pais = item.Pais };
+
+    private async Task Guardar()
+    {
+        if (await EditorasService.Guardar(Editora))
+        {
+            Editora = new();
+            Lista = await EditorasService.Listar(e => e.EditoraId > 0);
+            UiState.Notificar("Editora guardada");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo guardar: el nombre ya existe o hay datos inválidos", "error");
+        }
+    }
+
+    private async Task Eliminar(int id)
+    {
+        if (await EditorasService.Eliminar(id))
+        {
+            Lista = await EditorasService.Listar(e => e.EditoraId > 0);
+            UiState.Notificar("Editora eliminada");
+        }
+        else
+        {
+            UiState.Notificar("No se puede eliminar: la editora tiene libros asociados", "error");
+        }
+    }
+}
