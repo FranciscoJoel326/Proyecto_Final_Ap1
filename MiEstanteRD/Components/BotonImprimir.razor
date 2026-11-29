@@ -1,0 +1,11 @@
+@inject IJSRuntime JS
+
+<button type="button" class="lm-btn-secondary lm-no-print" @onclick="Imprimir">
+    <i class="bi bi-printer"></i> @Texto
+</button>
+
+@code {
+    [Parameter] public string Texto { get; set; } = "Imprimir reporte";
+
+    private async Task Imprimir() => await JS.InvokeVoidAsync("window.print");
+}
