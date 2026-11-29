@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject UiStateService UiState
 
 <div class="lm-auth-wrap">
@@ -8,4 +9,12 @@
 @if (UiState.MostrarToast)
 {
     <div class="lm-toast @UiState.TipoToast">@UiState.MensajeToast</div>
+}
+
+@code {
+    protected override void OnInitialized() => UiState.OnChange += Refrescar;
+
+    private void Refrescar() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => UiState.OnChange -= Refrescar;
 }
