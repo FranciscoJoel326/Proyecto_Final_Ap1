@@ -20,7 +20,6 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
     {
         base.OnModelCreating(modelBuilder);
 
-        // Integridad: no se puede borrar un registro que otros registros usan.
         modelBuilder.Entity<Libro>()
             .HasOne(l => l.Categoria).WithMany().HasForeignKey(l => l.CategoriaId)
             .OnDelete(DeleteBehavior.Restrict);
@@ -40,7 +39,6 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .HasOne(d => d.Libro).WithMany().HasForeignKey(d => d.LibroId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // El detalle sí se elimina junto con su encabezado.
         modelBuilder.Entity<Entrada>()
             .HasMany(e => e.Detalles).WithOne().HasForeignKey(d => d.EntradaId)
             .OnDelete(DeleteBehavior.Cascade);
