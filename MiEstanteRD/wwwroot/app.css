@@ -611,7 +611,6 @@ a {
         #0B111E;
 }
 
-/* Tarjeta de login semitransparente (efecto cristal) */
 .lm-auth-card {
     position: relative;
     width: 100%;
@@ -632,7 +631,6 @@ a {
     margin-top: 6px;
 }
 
-/* ---------- Filtros de fecha ---------- */
 .lm-filtro-fechas {
     display: flex;
     flex-wrap: wrap;
@@ -645,7 +643,6 @@ a {
     font-size: 0.82rem;
 }
 
-/* ---------- Reportes (impresión) ---------- */
 .lm-print-only {
     display: none;
 }
@@ -709,7 +706,6 @@ a {
     }
 }
 
-/* ESTILOS ESPECÍFICOS PARA EL LOGO DEL LOGIN */
 .lm-login-logo-container {
     display: flex;
     justify-content: center;
@@ -724,7 +720,7 @@ a {
     border-radius: 50%;
     background: radial-gradient(circle, var(--lm-surface-2) 40%, var(--lm-bg) 100%);
     border: 2px solid var(--lm-border);
-    box-shadow: 0 0 20px rgba(37, 99, 235, 0.25), inset 0 0 10px rgba(255, 255, 255, 0.05); /* Luz azul difuminada de acento */
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.25), inset 0 0 10px rgba(255, 255, 255, 0.05);
     overflow: hidden;
     transition: transform 0.3s ease;
 }
