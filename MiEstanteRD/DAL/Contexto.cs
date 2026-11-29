@@ -58,19 +58,23 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
         );
 
         modelBuilder.Entity<Categoria>().HasData(
-            new Categoria { CategoriaId = 1, Nombre = "Ingeniería" },
-            new Categoria { CategoriaId = 2, Nombre = "Programación" },
-            new Categoria { CategoriaId = 3, Nombre = "Ficción" },
-            new Categoria { CategoriaId = 4, Nombre = "Negocios" },
-            new Categoria { CategoriaId = 5, Nombre = "Historia" }
+            new Categoria { CategoriaId = 1, Nombre = "Novela" },
+            new Categoria { CategoriaId = 2, Nombre = "Cuento" },
+            new Categoria { CategoriaId = 3, Nombre = "Historia" },
+            new Categoria { CategoriaId = 4, Nombre = "Ensayo" },
+            new Categoria { CategoriaId = 5, Nombre = "Poesía" }
         );
 
         modelBuilder.Entity<Editora>().HasData(
-            new Editora { EditoraId = 1, Nombre = "Pearson", Telefono = "809-222-1000", Pais = "Estados Unidos" },
-            new Editora { EditoraId = 2, Nombre = "O'Reilly Media", Telefono = "809-222-2000", Pais = "Estados Unidos" },
-            new Editora { EditoraId = 3, Nombre = "Planeta", Telefono = "809-222-3000", Pais = "España" },
-            new Editora { EditoraId = 4, Nombre = "McGraw-Hill", Telefono = "809-222-4000", Pais = "Estados Unidos" },
-            new Editora { EditoraId = 5, Nombre = "Penguin Random House", Telefono = "809-222-5000", Pais = "Estados Unidos" }
+            new Editora { EditoraId = 1, Nombre = "Vintage Español", Telefono = "809-222-1000", Pais = "Estados Unidos" },
+            new Editora { EditoraId = 2, Nombre = "Plume", Telefono = "809-222-2000", Pais = "Estados Unidos" },
+            new Editora { EditoraId = 3, Nombre = "Editorial Periférica", Telefono = "809-222-3000", Pais = "España" },
+            new Editora { EditoraId = 4, Nombre = "Editorial Porrúa", Telefono = "809-222-4000", Pais = "México" },
+            new Editora { EditoraId = 5, Nombre = "Penguin Random House Grupo Editorial", Telefono = "809-222-5000", Pais = "España" },
+            new Editora { EditoraId = 6, Nombre = "Edición dominicana", Telefono = "809-222-6000", Pais = "República Dominicana" },
+            new Editora { EditoraId = 7, Nombre = "Editora Taller", Telefono = "809-222-7000", Pais = "República Dominicana" },
+            new Editora { EditoraId = 8, Nombre = "Taller del Éxito", Telefono = "809-222-8000", Pais = "República Dominicana" },
+            new Editora { EditoraId = 9, Nombre = "Fundación José Antonio Caro", Telefono = "809-222-9000", Pais = "República Dominicana" }
         );
 
         modelBuilder.Entity<Proveedor>().HasData(
@@ -90,53 +94,58 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
         );
 
         modelBuilder.Entity<Libro>().HasData(
-            new Libro { LibroId = 1, Titulo = "Clean Code", ISBN = "978-0132350884", Autor = "Robert C. Martin", PrecioVenta = 1850, Existencia = 14, CategoriaId = 2, EditoraId = 1 },
-            new Libro { LibroId = 2, Titulo = "Ingeniería de Software", ISBN = "978-6071503145", Autor = "Ian Sommerville", PrecioVenta = 2200, Existencia = 4, CategoriaId = 1, EditoraId = 1 },
-            new Libro { LibroId = 3, Titulo = "C# 12 in a Nutshell", ISBN = "978-1098147440", Autor = "Joseph Albahari", PrecioVenta = 2450, Existencia = 9, CategoriaId = 2, EditoraId = 2 },
-            new Libro { LibroId = 4, Titulo = "El Arte de la Estrategia", ISBN = "978-8498750492", Autor = "Avinash Dixit", PrecioVenta = 1350, Existencia = 3, CategoriaId = 4, EditoraId = 3 },
-            new Libro { LibroId = 5, Titulo = "Patrones de Diseño", ISBN = "978-0201633610", Autor = "Erich Gamma", PrecioVenta = 2600, Existencia = 7, CategoriaId = 2, EditoraId = 1 },
-            new Libro { LibroId = 6, Titulo = "Cien Años de Soledad", ISBN = "978-0307474728", Autor = "Gabriel García Márquez", PrecioVenta = 1500, Existencia = 11, CategoriaId = 3, EditoraId = 5 },
-            new Libro { LibroId = 7, Titulo = "Padre Rico, Padre Pobre", ISBN = "978-1612680194", Autor = "Robert Kiyosaki", PrecioVenta = 1100, Existencia = 12, CategoriaId = 4, EditoraId = 5 },
-            new Libro { LibroId = 8, Titulo = "Sapiens: De animales a dioses", ISBN = "978-0062316097", Autor = "Yuval Noah Harari", PrecioVenta = 1750, Existencia = 10, CategoriaId = 5, EditoraId = 5 }
+            new Libro { LibroId = 1, Titulo = "La Mañosa", ISBN = "978-9993410249", Autor = "Juan Bosch", PrecioVenta = 950, Existencia = 14, CategoriaId = 1, EditoraId = 6, PortadaUrl = "/portadas/01-la-manosa.jpg" },
+            new Libro { LibroId = 2, Titulo = "Enriquillo", ISBN = "978-9684521827", Autor = "Manuel de Jesús Galván", PrecioVenta = 800, Existencia = 4, CategoriaId = 1, EditoraId = 4, PortadaUrl = "/portadas/02-enriquillo.jpg" },
+            new Libro { LibroId = 3, Titulo = "La maravillosa vida breve de Óscar Wao", ISBN = "978-8483466094", Autor = "Junot Díaz", PrecioVenta = 1450, Existencia = 9, CategoriaId = 1, EditoraId = 5, PortadaUrl = "/portadas/03-la-maravillosa-vida-breve-de-oscar-wao.jpg" },
+            new Libro { LibroId = 4, Titulo = "Así es como la pierdes", ISBN = "978-0345805249", Autor = "Junot Díaz", PrecioVenta = 1350, Existencia = 3, CategoriaId = 2, EditoraId = 1, PortadaUrl = "/portadas/04-asi-es-como-la-pierdes.jpg" },
+            new Libro { LibroId = 5, Titulo = "En el tiempo de las mariposas", ISBN = "978-0452286863", Autor = "Julia Álvarez", PrecioVenta = 1300, Existencia = 7, CategoriaId = 1, EditoraId = 2, PortadaUrl = "/portadas/05-en-el-tiempo-de-las-mariposas.jpg" },
+            new Libro { LibroId = 6, Titulo = "De cómo las muchachas García perdieron el acento", ISBN = "978-1400096947", Autor = "Julia Álvarez", PrecioVenta = 1250, Existencia = 11, CategoriaId = 1, EditoraId = 1, PortadaUrl = "/portadas/06-de-como-las-muchachas-garcia-perdieron-el-acento.jpg" },
+            new Libro { LibroId = 7, Titulo = "La mucama de Omicunlé", ISBN = "978-8416291083", Autor = "Rita Indiana", PrecioVenta = 1500, Existencia = 12, CategoriaId = 1, EditoraId = 3, PortadaUrl = "/portadas/07-la-mucama-de-omicunle.jpg" },
+            new Libro { LibroId = 8, Titulo = "¡Yo!", ISBN = "978-0452281400", Autor = "Julia Álvarez", PrecioVenta = 1300, Existencia = 10, CategoriaId = 1, EditoraId = 2, PortadaUrl = "/portadas/08-yo.jpg" },
+            new Libro { LibroId = 9, Titulo = "Over", ISBN = "978-8484000006", Autor = "Ramón Marrero Aristy", PrecioVenta = 700, Existencia = 8, CategoriaId = 1, EditoraId = 7, PortadaUrl = "/portadas/09-over.jpg" },
+            new Libro { LibroId = 10, Titulo = "El masacre se pasa a pie", ISBN = "978-8484000181", Autor = "Freddy Prestol Castillo", PrecioVenta = 750, Existencia = 6, CategoriaId = 1, EditoraId = 7, PortadaUrl = "/portadas/10-el-masacre-se-pasa-a-pie.jpg" },
+            new Libro { LibroId = 11, Titulo = "Los que falsificaron la firma de Dios", ISBN = "978-8489539426", Autor = "Viriato Sención", PrecioVenta = 900, Existencia = 9, CategoriaId = 1, EditoraId = 8, PortadaUrl = "/portadas/11-los-que-falsificaron-la-firma-de-dios.jpg" },
+            new Libro { LibroId = 12, Titulo = "La isla al revés", ISBN = "978-8449993060", Autor = "Joaquín Balaguer", PrecioVenta = 1100, Existencia = 5, CategoriaId = 4, EditoraId = 9, PortadaUrl = "/portadas/12-la-isla-al-reves.jpg" },
+            new Libro { LibroId = 13, Titulo = "Hay un país en el mundo y otros poemas", ISBN = "978-8484002987", Autor = "Pedro Mir", PrecioVenta = 650, Existencia = 10, CategoriaId = 5, EditoraId = 7, PortadaUrl = "/portadas/13-hay-un-pais-en-el-mundo-y-otros-poemas.jpg" }
         );
 
         modelBuilder.Entity<Entrada>().HasData(
-            new Entrada { EntradaId = 1, Fecha = new DateTime(2026, 10, 5), ProveedorId = 1, Observacion = "Reposición inicial", Total = 21000 },
-            new Entrada { EntradaId = 2, Fecha = new DateTime(2026, 10, 12), ProveedorId = 2, Observacion = "Libros técnicos", Total = 17600 },
-            new Entrada { EntradaId = 3, Fecha = new DateTime(2026, 10, 20), ProveedorId = 1, Observacion = "Novelas y negocios", Total = 13800 },
-            new Entrada { EntradaId = 4, Fecha = new DateTime(2026, 11, 3), ProveedorId = 3, Observacion = "Historia y estrategia", Total = 11700 },
-            new Entrada { EntradaId = 5, Fecha = new DateTime(2026, 11, 15), ProveedorId = 4, Observacion = "Reposición de programación", Total = 10550 }
+            new Entrada { EntradaId = 1, Fecha = new DateTime(2026, 10, 5), ProveedorId = 1, Observacion = "Reposición inicial", Total = 10750 },
+            new Entrada { EntradaId = 2, Fecha = new DateTime(2026, 10, 12), ProveedorId = 2, Observacion = "Narrativa dominicana", Total = 4620 },
+            new Entrada { EntradaId = 3, Fecha = new DateTime(2026, 10, 20), ProveedorId = 1, Observacion = "Autoras dominicanas", Total = 11600 },
+            new Entrada { EntradaId = 4, Fecha = new DateTime(2026, 11, 3), ProveedorId = 3, Observacion = "Poesía y ensayo", Total = 5600 },
+            new Entrada { EntradaId = 5, Fecha = new DateTime(2026, 11, 15), ProveedorId = 4, Observacion = "Reposición de novelas", Total = 5540 }
         );
 
         modelBuilder.Entity<EntradaDetalle>().HasData(
-            new EntradaDetalle { EntradaDetalleId = 1, EntradaId = 1, LibroId = 1, Cantidad = 10, CostoUnitario = 1200 },
-            new EntradaDetalle { EntradaDetalleId = 2, EntradaId = 1, LibroId = 3, Cantidad = 5, CostoUnitario = 1800 },
-            new EntradaDetalle { EntradaDetalleId = 3, EntradaId = 2, LibroId = 2, Cantidad = 6, CostoUnitario = 1600 },
-            new EntradaDetalle { EntradaDetalleId = 4, EntradaId = 2, LibroId = 5, Cantidad = 4, CostoUnitario = 2000 },
-            new EntradaDetalle { EntradaDetalleId = 5, EntradaId = 3, LibroId = 6, Cantidad = 8, CostoUnitario = 850 },
-            new EntradaDetalle { EntradaDetalleId = 6, EntradaId = 3, LibroId = 7, Cantidad = 10, CostoUnitario = 700 },
-            new EntradaDetalle { EntradaDetalleId = 7, EntradaId = 4, LibroId = 8, Cantidad = 6, CostoUnitario = 1200 },
-            new EntradaDetalle { EntradaDetalleId = 8, EntradaId = 4, LibroId = 4, Cantidad = 5, CostoUnitario = 900 },
-            new EntradaDetalle { EntradaDetalleId = 9, EntradaId = 5, LibroId = 1, Cantidad = 4, CostoUnitario = 1250 },
-            new EntradaDetalle { EntradaDetalleId = 10, EntradaId = 5, LibroId = 3, Cantidad = 3, CostoUnitario = 1850 }
+            new EntradaDetalle { EntradaDetalleId = 1, EntradaId = 1, LibroId = 1, Cantidad = 10, CostoUnitario = 600 },
+            new EntradaDetalle { EntradaDetalleId = 2, EntradaId = 1, LibroId = 3, Cantidad = 5, CostoUnitario = 950 },
+            new EntradaDetalle { EntradaDetalleId = 3, EntradaId = 2, LibroId = 9, Cantidad = 6, CostoUnitario = 450 },
+            new EntradaDetalle { EntradaDetalleId = 4, EntradaId = 2, LibroId = 10, Cantidad = 4, CostoUnitario = 480 },
+            new EntradaDetalle { EntradaDetalleId = 5, EntradaId = 3, LibroId = 5, Cantidad = 8, CostoUnitario = 850 },
+            new EntradaDetalle { EntradaDetalleId = 6, EntradaId = 3, LibroId = 6, Cantidad = 6, CostoUnitario = 800 },
+            new EntradaDetalle { EntradaDetalleId = 7, EntradaId = 4, LibroId = 13, Cantidad = 5, CostoUnitario = 420 },
+            new EntradaDetalle { EntradaDetalleId = 8, EntradaId = 4, LibroId = 12, Cantidad = 5, CostoUnitario = 700 },
+            new EntradaDetalle { EntradaDetalleId = 9, EntradaId = 5, LibroId = 7, Cantidad = 4, CostoUnitario = 950 },
+            new EntradaDetalle { EntradaDetalleId = 10, EntradaId = 5, LibroId = 11, Cantidad = 3, CostoUnitario = 580 }
         );
 
         modelBuilder.Entity<Pedido>().HasData(
-            new Pedido { PedidoId = 1, Fecha = new DateTime(2026, 11, 2), UsuarioId = 2, Estado = "Entregado", DireccionEntrega = "Calle Principal #10", MetodoPago = "Efectivo", Total = 4300 },
-            new Pedido { PedidoId = 2, Fecha = new DateTime(2026, 11, 8), UsuarioId = 3, Estado = "Entregado", DireccionEntrega = "Av. Winston Churchill #45, Santo Domingo", MetodoPago = "Transferencia", Total = 3000 },
-            new Pedido { PedidoId = 3, Fecha = new DateTime(2026, 11, 14), UsuarioId = 4, Estado = "En Proceso", DireccionEntrega = "Calle Duarte #12, Santiago", MetodoPago = "Tarjeta", Total = 2850 },
-            new Pedido { PedidoId = 4, Fecha = new DateTime(2026, 11, 20), UsuarioId = 5, Estado = "Pendiente", DireccionEntrega = "Calle Mella #88, La Vega", MetodoPago = "Efectivo", Total = 2200 },
-            new Pedido { PedidoId = 5, Fecha = new DateTime(2026, 11, 25), UsuarioId = 6, Estado = "Cancelado", DireccionEntrega = "Av. Independencia #300, Santo Domingo", MetodoPago = "Transferencia", Total = 2600 }
+            new Pedido { PedidoId = 1, Fecha = new DateTime(2026, 11, 2), UsuarioId = 2, Estado = "Entregado", DireccionEntrega = "Calle Principal #10", MetodoPago = "Efectivo", Total = 2400 },
+            new Pedido { PedidoId = 2, Fecha = new DateTime(2026, 11, 8), UsuarioId = 3, Estado = "Entregado", DireccionEntrega = "Av. Winston Churchill #45, Santo Domingo", MetodoPago = "Transferencia", Total = 2600 },
+            new Pedido { PedidoId = 3, Fecha = new DateTime(2026, 11, 14), UsuarioId = 4, Estado = "En Proceso", DireccionEntrega = "Calle Duarte #12, Santiago", MetodoPago = "Tarjeta", Total = 2800 },
+            new Pedido { PedidoId = 4, Fecha = new DateTime(2026, 11, 20), UsuarioId = 5, Estado = "Pendiente", DireccionEntrega = "Calle Mella #88, La Vega", MetodoPago = "Efectivo", Total = 1100 },
+            new Pedido { PedidoId = 5, Fecha = new DateTime(2026, 11, 25), UsuarioId = 6, Estado = "Cancelado", DireccionEntrega = "Av. Independencia #300, Santo Domingo", MetodoPago = "Transferencia", Total = 1350 }
         );
 
         modelBuilder.Entity<PedidoDetalle>().HasData(
-            new PedidoDetalle { PedidoDetalleId = 1, PedidoId = 1, LibroId = 1, Cantidad = 1, PrecioUnitario = 1850 },
-            new PedidoDetalle { PedidoDetalleId = 2, PedidoId = 1, LibroId = 3, Cantidad = 1, PrecioUnitario = 2450 },
-            new PedidoDetalle { PedidoDetalleId = 3, PedidoId = 2, LibroId = 6, Cantidad = 2, PrecioUnitario = 1500 },
-            new PedidoDetalle { PedidoDetalleId = 4, PedidoId = 3, LibroId = 8, Cantidad = 1, PrecioUnitario = 1750 },
-            new PedidoDetalle { PedidoDetalleId = 5, PedidoId = 3, LibroId = 7, Cantidad = 1, PrecioUnitario = 1100 },
-            new PedidoDetalle { PedidoDetalleId = 6, PedidoId = 4, LibroId = 2, Cantidad = 1, PrecioUnitario = 2200 },
-            new PedidoDetalle { PedidoDetalleId = 7, PedidoId = 5, LibroId = 5, Cantidad = 1, PrecioUnitario = 2600 }
+            new PedidoDetalle { PedidoDetalleId = 1, PedidoId = 1, LibroId = 1, Cantidad = 1, PrecioUnitario = 950 },
+            new PedidoDetalle { PedidoDetalleId = 2, PedidoId = 1, LibroId = 3, Cantidad = 1, PrecioUnitario = 1450 },
+            new PedidoDetalle { PedidoDetalleId = 3, PedidoId = 2, LibroId = 5, Cantidad = 2, PrecioUnitario = 1300 },
+            new PedidoDetalle { PedidoDetalleId = 4, PedidoId = 3, LibroId = 7, Cantidad = 1, PrecioUnitario = 1500 },
+            new PedidoDetalle { PedidoDetalleId = 5, PedidoId = 3, LibroId = 8, Cantidad = 1, PrecioUnitario = 1300 },
+            new PedidoDetalle { PedidoDetalleId = 6, PedidoId = 4, LibroId = 12, Cantidad = 1, PrecioUnitario = 1100 },
+            new PedidoDetalle { PedidoDetalleId = 7, PedidoId = 5, LibroId = 4, Cantidad = 1, PrecioUnitario = 1350 }
         );
     }
 }

@@ -73,6 +73,6 @@ Cada pantalla de consulta y cada registro master/detail tiene el botón **Imprim
 Todas las fechas se muestran en formato corto `dd/MM/yyyy`. (Los campos de fecha de los formularios usan el selector del navegador, que muestra el formato según la configuración regional del equipo.)
 
 ### Datos de prueba
-Cada opción se entrega con al menos 5 entidades con datos reales: 5 clientes, 5 categorías, 5 editoras, 5 proveedores, 5 métodos de pago, 8 libros, 5 entradas (con detalle) y 5 pedidos (con detalle).
+Cada opción se entrega con al menos 5 entidades con datos reales: 5 clientes, 5 categorías, 5 editoras, 5 proveedores, 5 métodos de pago, 13 libros dominicanos con portada, 5 entradas (con detalle) y 5 pedidos (con detalle).
 
 > Nota: por ser un proyecto académico las claves se guardan en texto plano.
