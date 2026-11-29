@@ -1,0 +1,14 @@
+<div class="lm-print-only lm-reporte-head">
+    <h2>Mi Estante RD</h2>
+    <h3>@Titulo</h3>
+    <div>Generado: @DateTime.Now.ToString("dd/MM/yyyy")</div>
+    @if (!string.IsNullOrWhiteSpace(Filtros))
+    {
+        <div>Filtros: @Filtros</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public string Filtros { get; set; } = string.Empty;
+}
