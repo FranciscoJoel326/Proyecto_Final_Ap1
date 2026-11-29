@@ -1,0 +1,106 @@
+@page "/Admin/Entradas"
+@inject EntradasService EntradasService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Inventario - Mi Estante RD</PageTitle>
+
+<ReporteEncabezado Titulo="Reporte de Entradas de Inventario" Filtros="@FiltrosTexto" />
+
+<div class="lm-toolbar">
+    <FiltroFechas @bind-Desde="Desde" @bind-Hasta="Hasta" />
+    <input class="lm-pill-input" @bind="Busqueda" @bind:event="oninput" placeholder="Buscar proveedor..." />
+    <BotonImprimir />
+    <a href="/Admin/Entradas/Create" class="lm-btn-primary">
+        <i class="bi bi-plus-lg"></i> Nueva Entrada
+    </a>
+</div>
+
+<div class="lm-card">
+    <div class="lm-table-wrap">
+        <table class="lm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Proveedor</th>
+                    <th>Observación</th>
+                    <th>Total</th>
+                    <th class="lm-no-print">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in EntradasFiltradas)
+                {
+                    <tr>
+                        <td>#@e.EntradaId.ToString("D3")</td>
+                        <td>@e.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@e.Proveedor?.Nombre</td>
+                        <td>@e.Observacion</td>
+                        <td>RD$ @e.Total.ToString("N2")</td>
+                        <td class="lm-no-print" style="display:flex; gap:8px;">
+                            <a href="/Admin/Entradas/Edit/@e.EntradaId" class="lm-btn-edit"><i class="bi bi-pencil-square"></i></a>
+                            <button class="lm-btn-danger" @onclick="() => Eliminar(e.EntradaId)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--lm-muted); font-size:0.88rem;">
+        <span>Cantidad: @EntradasFiltradas.Count()</span>
+        <span>Total: RD$ @EntradasFiltradas.Sum(e => e.Total).ToString("N2")</span>
+    </div>
+</div>
+
+@code {
+    private List<Entrada> Lista = new();
+    private string Busqueda = string.Empty;
+
+    private DateTime? Desde;
+    private DateTime? Hasta;
+
+    private string FiltrosTexto
+    {
+        get
+        {
+            var partes = new List<string>();
+            if (Desde.HasValue) partes.Add($"Desde: {Desde:dd/MM/yyyy}");
+            if (Hasta.HasValue) partes.Add($"Hasta: {Hasta:dd/MM/yyyy}");
+            if (!string.IsNullOrWhiteSpace(Busqueda)) partes.Add($"Proveedor: {Busqueda}");
+            return string.Join(" | ", partes);
+        }
+    }
+
+    private IEnumerable<Entrada> EntradasFiltradas => Lista.Where(e =>
+        (!Desde.HasValue || e.Fecha.Date >= Desde.Value.Date) &&
+        (!Hasta.HasValue || e.Fecha.Date <= Hasta.Value.Date) &&
+        (string.IsNullOrWhiteSpace(Busqueda) ||
+         (e.Proveedor?.Nombre.Contains(Busqueda, StringComparison.OrdinalIgnoreCase) ?? false)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin)
+        {
+            Nav.NavigateTo("/Login");
+            return;
+        }
+
+        UiState.SetTitulo("Inventario (Entradas)");
+        Lista = await EntradasService.Listar(e => e.EntradaId > 0);
+    }
+
+    private async Task Eliminar(int id)
+    {
+        if (await EntradasService.Eliminar(id))
+        {
+            Lista = await EntradasService.Listar(e => e.EntradaId > 0);
+            UiState.Notificar("Entrada eliminada y stock ajustado");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo eliminar la entrada: el stock actual no alcanza para revertirla", "error");
+        }
+    }
+}
