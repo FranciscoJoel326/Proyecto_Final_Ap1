@@ -18,13 +18,20 @@
 
     <div style="margin-bottom:16px;">
         <label class="lm-label">Correo electrónico</label>
-        <input type="email" class="lm-input" @bind="Correo" placeholder="correo@ejemplo.com" />
+        <input type="email" class="lm-input" @bind="Correo" @bind:event="oninput" placeholder="correo@ejemplo.com" />
     </div>
 
     <div style="margin-bottom:24px;">
         <label class="lm-label">Contraseña</label>
-        <input type="password" class="lm-input" @bind="Clave" placeholder="••••••••" />
+        <input type="password" class="lm-input" @bind="Clave" @bind:event="oninput" @onkeydown="OnKey" placeholder="••••••••" />
     </div>
+
+    @if (!string.IsNullOrEmpty(MensajeError))
+    {
+        <div style="margin-bottom:16px; padding:10px 14px; border-radius:10px; background:rgba(220,38,38,0.25); border:1px solid rgba(220,38,38,0.8); color:#fecaca; font-size:0.88rem; text-align:center;">
+            <i class="bi bi-exclamation-circle"></i> @MensajeError
+        </div>
+    }
 
     <button class="lm-btn-primary" style="width:100%; justify-content:center; padding:12px;" @onclick="Entrar">
         Iniciar Sesión
@@ -42,13 +49,27 @@
 @code {
     private string Correo = string.Empty;
     private string Clave = string.Empty;
+    private string MensajeError = string.Empty;
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Entrar();
+    }
 
     private async Task Entrar()
     {
+        MensajeError = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(Correo) || string.IsNullOrWhiteSpace(Clave))
+        {
+            MensajeError = "Credenciales no válidas";
+            return;
+        }
+
         var usuario = await UsuariosService.Autenticar(Correo.Trim(), Clave);
         if (usuario == null)
         {
-            UiState.Notificar("Correo o contraseña incorrectos", "error");
+            MensajeError = "Credenciales no válidas";
             return;
         }
 
