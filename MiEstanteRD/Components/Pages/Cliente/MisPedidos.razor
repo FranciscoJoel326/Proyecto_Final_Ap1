@@ -1,0 +1,85 @@
+@page "/Cliente/MisPedidos"
+@inject SesionService Sesion
+@inject PedidosService PedidosService
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Mis Pedidos - Mi Estante RD</PageTitle>
+
+@if (!Sesion.EstaAutenticado)
+{
+    <div class="lm-card" style="text-align:center; padding:42px;">
+        <h3>Inicia sesión para ver tus pedidos</h3>
+        <a href="/Login" class="lm-btn-primary" style="margin-top:14px;">Iniciar Sesión</a>
+    </div>
+}
+else if (!Pedidos.Any())
+{
+    <div class="lm-card" style="text-align:center; padding:42px;">
+        <h3>Aún no tienes pedidos</h3>
+        <a href="/" class="lm-btn-primary" style="margin-top:14px;">Explorar Catálogo</a>
+    </div>
+}
+else
+{
+    <div style="display:flex; flex-direction:column; gap:18px;">
+        @foreach (var p in Pedidos)
+        {
+            <div class="lm-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                    <div>
+                        <strong>Pedido #@p.PedidoId.ToString("D3")</strong>
+                        <span style="color:var(--lm-muted); margin-left:12px; font-size:0.86rem;">@p.Fecha.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="lm-status @ClaseEstado(p.Estado)">@p.Estado</span>
+                        <strong>RD$ @p.Total.ToString("N2")</strong>
+                    </div>
+                </div>
+
+                <div class="lm-table-wrap">
+                    <table class="lm-table">
+                        <thead>
+                            <tr>
+                                <th>Libro</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in p.Detalles)
+                            {
+                                <tr>
+                                    <td>@d.Libro?.Titulo</td>
+                                    <td>@d.Cantidad</td>
+                                    <td>RD$ @d.PrecioUnitario.ToString("N2")</td>
+                                    <td>RD$ @((d.Cantidad * d.PrecioUnitario).ToString("N2"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Pedido> Pedidos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        UiState.SetTitulo("Mis Pedidos");
+        if (Sesion.UsuarioActual != null)
+            Pedidos = await PedidosService.Listar(p => p.UsuarioId == Sesion.UsuarioActual.UsuarioId);
+    }
+
+    private static string ClaseEstado(string estado) => estado switch
+    {
+        "En Proceso" => "enproceso",
+        "Entregado" => "entregado",
+        "Cancelado" => "cancelado",
+        _ => "pendiente"
+    };
+}
