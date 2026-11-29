@@ -1,0 +1,119 @@
+@page "/Admin/Proveedores"
+@inject ProveedoresService ProveedoresService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Proveedores - Mi Estante RD</PageTitle>
+
+<ReporteEncabezado Titulo="Reporte de Proveedores" />
+
+<div class="lm-toolbar">
+    <BotonImprimir />
+</div>
+
+<div class="lm-card lm-no-print" style="margin-bottom:20px;">
+    <EditForm Model="Proveedor" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; align-items:end;">
+            <div>
+                <label class="lm-label">Nombre</label>
+                <InputText class="lm-input" @bind-Value="Proveedor.Nombre" />
+                <ValidationMessage For="() => Proveedor.Nombre" />
+            </div>
+            <div>
+                <label class="lm-label">Teléfono</label>
+                <InputText class="lm-input" @bind-Value="Proveedor.Telefono" />
+            </div>
+            <div>
+                <label class="lm-label">Correo</label>
+                <InputText class="lm-input" @bind-Value="Proveedor.Correo" />
+            </div>
+            <div>
+                <label class="lm-label">Dirección</label>
+                <InputText class="lm-input" @bind-Value="Proveedor.Direccion" />
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="submit" class="lm-btn-primary">@(Proveedor.ProveedorId == 0 ? "Guardar" : "Actualizar")</button>
+                @if (Proveedor.ProveedorId > 0)
+                {
+                    <button type="button" class="lm-btn-secondary" @onclick="() => Proveedor = new()">Cancelar</button>
+                }
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<div class="lm-card">
+    <div class="lm-table-wrap">
+        <table class="lm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Dirección</th>
+                    <th class="lm-no-print">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Lista)
+                {
+                    <tr>
+                        <td>#@p.ProveedorId.ToString("D3")</td>
+                        <td>@p.Nombre</td>
+                        <td>@p.Telefono</td>
+                        <td>@p.Correo</td>
+                        <td>@p.Direccion</td>
+                        <td class="lm-no-print" style="display:flex; gap:8px;">
+                            <button class="lm-btn-edit" @onclick="() => Editar(p)"><i class="bi bi-pencil-square"></i></button>
+                            <button class="lm-btn-danger" @onclick="() => Eliminar(p.ProveedorId)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Proveedor> Lista = new();
+    private Proveedor Proveedor = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin) { Nav.NavigateTo("/Login"); return; }
+        UiState.SetTitulo("Proveedores");
+        Lista = await ProveedoresService.Listar(p => p.ProveedorId > 0);
+    }
+
+    private void Editar(Proveedor item) => Proveedor = new Proveedor { ProveedorId = item.ProveedorId, Nombre = item.Nombre, Telefono = item.Telefono, Correo = item.Correo, Direccion = item.Direccion };
+
+    private async Task Guardar()
+    {
+        if (await ProveedoresService.Guardar(Proveedor))
+        {
+            Proveedor = new();
+            Lista = await ProveedoresService.Listar(p => p.ProveedorId > 0);
+            UiState.Notificar("Proveedor guardado");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo guardar: el nombre ya existe o hay datos inválidos", "error");
+        }
+    }
+
+    private async Task Eliminar(int id)
+    {
+        if (await ProveedoresService.Eliminar(id))
+        {
+            Lista = await ProveedoresService.Listar(p => p.ProveedorId > 0);
+            UiState.Notificar("Proveedor eliminado");
+        }
+        else
+        {
+            UiState.Notificar("No se puede eliminar: el proveedor tiene entradas registradas", "error");
+        }
+    }
+}

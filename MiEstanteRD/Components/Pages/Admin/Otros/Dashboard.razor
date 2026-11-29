@@ -1,0 +1,133 @@
+@page "/Admin/Dashboard"
+@inject LibrosService LibrosService
+@inject PedidosService PedidosService
+@inject UsuariosService UsuariosService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Dashboard - Mi Estante RD</PageTitle>
+
+<div class="lm-kpi-grid">
+    <div class="lm-kpi-card">
+        <div class="lm-kpi-label">Total de Libros</div>
+        <div class="lm-kpi-value">@TotalEjemplares.ToString("N0")</div>
+    </div>
+    <div class="lm-kpi-card">
+        <div class="lm-kpi-label">Ventas del Día</div>
+        <div class="lm-kpi-value">RD$ @VentasHoy.ToString("N0")</div>
+    </div>
+    <div class="lm-kpi-card">
+        <div class="lm-kpi-label">Stock Bajo</div>
+        <div class="lm-kpi-value warning">@LibrosBajoStock.Count</div>
+    </div>
+    <div class="lm-kpi-card">
+        <div class="lm-kpi-label">Clientes Registrados</div>
+        <div class="lm-kpi-value">@TotalClientes</div>
+    </div>
+</div>
+
+<div class="lm-dash-grid">
+    <div class="lm-card">
+        <div style="color:var(--lm-muted); font-size:0.95rem; margin-bottom:16px;">Libros con Bajo Stock</div>
+        @if (!LibrosBajoStock.Any())
+        {
+            <div style="color:var(--lm-muted); font-size:0.9rem;">Todo el inventario tiene buen nivel de stock.</div>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach (var libro in LibrosBajoStock)
+                {
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--lm-surface-2); border-radius:12px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <i class="bi bi-book" style="color:var(--lm-amber);"></i>
+                            <div>
+                                <div style="font-weight:600; font-size:0.92rem;">@libro.Titulo</div>
+                                <div style="font-size:0.78rem; color:var(--lm-muted);">@libro.Categoria?.Nombre</div>
+                            </div>
+                        </div>
+                        <span class="lm-stock-pill low">Disp: @libro.Existencia</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="lm-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span style="color:var(--lm-muted); font-size:0.95rem;">Últimas Ventas</span>
+            <a href="/Admin/Pedidos" style="font-size:0.84rem; color:var(--lm-primary-hover);">Ver todos</a>
+        </div>
+        @if (!UltimosPedidos.Any())
+        {
+            <div style="color:var(--lm-muted); font-size:0.9rem;">Aún no se han registrado ventas.</div>
+        }
+        else
+        {
+            <div class="lm-table-wrap">
+                <table class="lm-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in UltimosPedidos)
+                        {
+                            <tr>
+                                <td>#@p.PedidoId.ToString("D3")</td>
+                                <td>@p.Usuario?.Nombre</td>
+                                <td><span class="lm-status @ClaseEstado(p.Estado)">@p.Estado</span></td>
+                                <td>RD$ @p.Total.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private int TotalEjemplares;
+    private decimal VentasHoy;
+    private int TotalClientes;
+    private List<Libro> LibrosBajoStock = new();
+    private List<Pedido> UltimosPedidos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin)
+        {
+            Nav.NavigateTo("/Login");
+            return;
+        }
+
+        UiState.SetTitulo("Dashboard");
+
+        var libros = await LibrosService.Listar(l => l.LibroId > 0);
+        TotalEjemplares = libros.Sum(l => l.Existencia);
+        LibrosBajoStock = libros.Where(l => l.Existencia <= 5).OrderBy(l => l.Existencia).ToList();
+
+        var pedidos = await PedidosService.Listar(p => p.PedidoId > 0);
+        VentasHoy = pedidos
+            .Where(p => p.Fecha.Date == DateTime.Today && p.Estado != "Cancelado")
+            .Sum(p => p.Total);
+        UltimosPedidos = pedidos.Take(6).ToList();
+
+        var clientes = await UsuariosService.Listar(u => u.Rol == "Cliente");
+        TotalClientes = clientes.Count;
+    }
+
+    private static string ClaseEstado(string estado) => estado switch
+    {
+        "En Proceso" => "enproceso",
+        "Entregado" => "entregado",
+        "Cancelado" => "cancelado",
+        _ => "pendiente"
+    };
+}

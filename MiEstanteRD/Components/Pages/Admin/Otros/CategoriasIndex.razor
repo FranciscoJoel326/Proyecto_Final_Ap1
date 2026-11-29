@@ -1,0 +1,99 @@
+@page "/Admin/Categorias"
+@inject CategoriasService CategoriasService
+@inject SesionService Sesion
+@inject UiStateService UiState
+@inject NavigationManager Nav
+
+<PageTitle>Categorías - Mi Estante RD</PageTitle>
+
+<ReporteEncabezado Titulo="Reporte de Categorías" />
+
+<div class="lm-toolbar">
+    <BotonImprimir />
+</div>
+
+<div class="lm-card lm-no-print" style="margin-bottom:20px;">
+    <EditForm Model="Categoria" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:end;">
+            <div style="flex:1; min-width:220px;">
+                <label class="lm-label">Nombre de la Categoría</label>
+                <InputText class="lm-input" @bind-Value="Categoria.Nombre" />
+                <ValidationMessage For="() => Categoria.Nombre" />
+            </div>
+            <button type="submit" class="lm-btn-primary">@(Categoria.CategoriaId == 0 ? "Guardar" : "Actualizar")</button>
+            @if (Categoria.CategoriaId > 0)
+            {
+                <button type="button" class="lm-btn-secondary" @onclick="() => Categoria = new()">Cancelar</button>
+            }
+        </div>
+    </EditForm>
+</div>
+
+<div class="lm-card">
+    <div class="lm-table-wrap">
+        <table class="lm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th class="lm-no-print">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Lista)
+                {
+                    <tr>
+                        <td>#@c.CategoriaId.ToString("D3")</td>
+                        <td>@c.Nombre</td>
+                        <td class="lm-no-print" style="display:flex; gap:8px;">
+                            <button class="lm-btn-edit" @onclick="() => Editar(c)"><i class="bi bi-pencil-square"></i></button>
+                            <button class="lm-btn-danger" @onclick="() => Eliminar(c.CategoriaId)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Categoria> Lista = new();
+    private Categoria Categoria = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin) { Nav.NavigateTo("/Login"); return; }
+        UiState.SetTitulo("Categorías");
+        Lista = await CategoriasService.Listar(c => c.CategoriaId > 0);
+    }
+
+    private void Editar(Categoria item) => Categoria = new Categoria { CategoriaId = item.CategoriaId, Nombre = item.Nombre };
+
+    private async Task Guardar()
+    {
+        if (await CategoriasService.Guardar(Categoria))
+        {
+            Categoria = new();
+            Lista = await CategoriasService.Listar(c => c.CategoriaId > 0);
+            UiState.Notificar("Categoría guardada");
+        }
+        else
+        {
+            UiState.Notificar("No se pudo guardar: el nombre ya existe o hay datos inválidos", "error");
+        }
+    }
+
+    private async Task Eliminar(int id)
+    {
+        if (await CategoriasService.Eliminar(id))
+        {
+            Lista = await CategoriasService.Listar(c => c.CategoriaId > 0);
+            UiState.Notificar("Categoría eliminada");
+        }
+        else
+        {
+            UiState.Notificar("No se puede eliminar: la categoría tiene libros asociados", "error");
+        }
+    }
+}
