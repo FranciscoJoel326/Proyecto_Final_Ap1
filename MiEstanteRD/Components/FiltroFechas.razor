@@ -1,0 +1,31 @@
+<div class="lm-filtro-fechas lm-no-print">
+    <label>Desde</label>
+    <input type="date" class="lm-pill-input" value="@Formato(Desde)" @onchange="CambioDesde" />
+    <label>Hasta</label>
+    <input type="date" class="lm-pill-input" value="@Formato(Hasta)" @onchange="CambioHasta" />
+    @if (Desde.HasValue || Hasta.HasValue)
+    {
+        <button type="button" class="lm-btn-secondary" @onclick="Limpiar">Limpiar fechas</button>
+    }
+</div>
+
+@code {
+    [Parameter] public DateTime? Desde { get; set; }
+    [Parameter] public EventCallback<DateTime?> DesdeChanged { get; set; }
+    [Parameter] public DateTime? Hasta { get; set; }
+    [Parameter] public EventCallback<DateTime?> HastaChanged { get; set; }
+
+    private static string Formato(DateTime? f) => f?.ToString("yyyy-MM-dd") ?? string.Empty;
+
+    private static DateTime? Convertir(object? valor) =>
+        DateTime.TryParse(valor?.ToString(), out var f) ? f.Date : null;
+
+    private Task CambioDesde(ChangeEventArgs e) => DesdeChanged.InvokeAsync(Convertir(e.Value));
+    private Task CambioHasta(ChangeEventArgs e) => HastaChanged.InvokeAsync(Convertir(e.Value));
+
+    private async Task Limpiar()
+    {
+        await DesdeChanged.InvokeAsync(null);
+        await HastaChanged.InvokeAsync(null);
+    }
+}
