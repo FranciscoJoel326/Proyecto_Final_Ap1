@@ -21,7 +21,6 @@ dotnet run
 ```
 
 La base de datos SQLite (`Data/MiEstanteRD.db`) se crea sola al iniciar, con datos reales de prueba.
-**Si ya tenías una base de datos anterior, borra el archivo `Data/MiEstanteRD.db` para que se genere con los datos y reglas nuevas.**
 
 ## Cómo ejecutar las pruebas
 
