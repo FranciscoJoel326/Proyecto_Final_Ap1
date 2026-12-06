@@ -78,6 +78,12 @@
                     </InputSelect>
                     <ValidationMessage For="() => Libro.EditoraId" />
                 </div>
+
+                <div style="grid-column:1 / -1;">
+                    <label class="lm-label">Sinopsis</label>
+                    <InputTextArea class="lm-input" rows="4" @bind-Value="Libro.Sinopsis" />
+                    <ValidationMessage For="() => Libro.Sinopsis" />
+                </div>
             </div>
         </div>
     </div>
