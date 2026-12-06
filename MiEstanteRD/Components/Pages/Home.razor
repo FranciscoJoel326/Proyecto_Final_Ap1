@@ -35,7 +35,7 @@
                 <span class="lm-stock-pill @(libro.Existencia == 0 ? "out" : libro.Existencia <= 5 ? "low" : "")">
                     Disp: @libro.Existencia
                 </span>
-                <div class="lm-cover-box">
+                <div class="lm-cover-box lm-cover-click" @onclick="() => AbrirDetalle(libro)" title="Ver detalles">
                     @if (!string.IsNullOrWhiteSpace(libro.PortadaUrl))
                     {
                         <img src="@libro.PortadaUrl" alt="@libro.Titulo" />
@@ -68,12 +68,62 @@
     }
 </div>
 
+@if (LibroDetalle is not null)
+{
+    <div class="lm-modal-backdrop" @onclick="CerrarDetalle">
+        <div class="lm-modal" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+            <button class="lm-modal-close" @onclick="CerrarDetalle" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+
+            <div class="lm-modal-cover">
+                @if (!string.IsNullOrWhiteSpace(LibroDetalle.PortadaUrl))
+                {
+                    <img src="@LibroDetalle.PortadaUrl" alt="@LibroDetalle.Titulo" />
+                }
+                else
+                {
+                    <i class="bi bi-book"></i>
+                }
+            </div>
+
+            <div class="lm-modal-info">
+                <div class="lm-book-cat">@LibroDetalle.Categoria?.Nombre</div>
+                <h2 class="lm-modal-title">@LibroDetalle.Titulo</h2>
+                <div class="lm-book-author">@LibroDetalle.Autor</div>
+
+                <div class="lm-modal-details">
+                    <div><span>ISBN</span><strong>@LibroDetalle.ISBN</strong></div>
+                    <div><span>Editora</span><strong>@LibroDetalle.Editora?.Nombre</strong></div>
+                    <div><span>Disponibles</span><strong>@LibroDetalle.Existencia</strong></div>
+                    <div><span>Precio</span><strong>RD$ @LibroDetalle.PrecioVenta.ToString("N0")</strong></div>
+                </div>
+
+                <div class="lm-modal-sinopsis-title">Sinopsis</div>
+                <p class="lm-modal-sinopsis">
+                    @(string.IsNullOrWhiteSpace(LibroDetalle.Sinopsis) ? "Este libro aún no tiene sinopsis." : LibroDetalle.Sinopsis)
+                </p>
+
+                <div class="lm-modal-actions">
+                    <div class="lm-qty-box">
+                        <button class="lm-qty-btn" @onclick="() => CambiarQty(LibroDetalle.LibroId, -1, LibroDetalle.Existencia)">-</button>
+                        <span style="font-size:0.85rem; min-width:16px; text-align:center;">@Cantidades.GetValueOrDefault(LibroDetalle.LibroId, 1)</span>
+                        <button class="lm-qty-btn" @onclick="() => CambiarQty(LibroDetalle.LibroId, 1, LibroDetalle.Existencia)">+</button>
+                    </div>
+                    <button class="lm-btn-primary" style="padding:8px 18px; font-size:0.85rem;" disabled="@(LibroDetalle.Existencia == 0)" @onclick="() => AgregarAlCarrito(LibroDetalle)">
+                        AÑADIR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<Libro> Libros = new();
     private List<Categoria> Categorias = new();
     private Dictionary<int, int> Cantidades = new();
     private int CategoriaSeleccionada;
     private string Busqueda = string.Empty;
+    private Libro? LibroDetalle;
 
     private IEnumerable<Libro> LibrosFiltrados => Libros.Where(l =>
         (CategoriaSeleccionada == 0 || l.CategoriaId == CategoriaSeleccionada) &&
@@ -95,6 +145,10 @@
     }
 
     private void FiltrarCategoria(int catId) => CategoriaSeleccionada = catId;
+
+    private void AbrirDetalle(Libro libro) => LibroDetalle = libro;
+
+    private void CerrarDetalle() => LibroDetalle = null;
 
     private void CambiarQty(int libroId, int delta, int max)
     {
