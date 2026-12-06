@@ -1,5 +1,6 @@
 using MiEstanteRD.Components;
 using MiEstanteRD.DAL;
+using MiEstanteRD.Models;
 using MiEstanteRD.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var conStr = builder.Configuration.GetConnectionString("ConStr");
-builder.Services.AddDbContextFactory<Contexto>(o => o.UseSqlite(conStr));
+builder.Services.AddDbContextFactory<Contexto>(o => o.UseSqlServer(conStr));
 
 builder.Services.AddScoped<UsuariosService>();
 builder.Services.AddScoped<CategoriasService>();
@@ -23,9 +24,18 @@ builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<CarritoService>();
 builder.Services.AddScoped<UiStateService>();
 
+// Contratos IServicesResource: apuntan a la misma instancia de cada servicio
+builder.Services.AddScoped<IServicesResource<Usuario>>(sp => sp.GetRequiredService<UsuariosService>());
+builder.Services.AddScoped<IServicesResource<Categoria>>(sp => sp.GetRequiredService<CategoriasService>());
+builder.Services.AddScoped<IServicesResource<Editora>>(sp => sp.GetRequiredService<EditorasService>());
+builder.Services.AddScoped<IServicesResource<Proveedor>>(sp => sp.GetRequiredService<ProveedoresService>());
+builder.Services.AddScoped<IServicesResource<MetodoPago>>(sp => sp.GetRequiredService<MetodosPagoService>());
+builder.Services.AddScoped<IServicesResource<Libro>>(sp => sp.GetRequiredService<LibrosService>());
+builder.Services.AddScoped<IServicesResource<Entrada>>(sp => sp.GetRequiredService<EntradasService>());
+builder.Services.AddScoped<IServicesResource<Pedido, (bool Ok, string Mensaje)>>(sp => sp.GetRequiredService<PedidosService>());
+
 var app = builder.Build();
 
-Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Data"));
 Directory.CreateDirectory(Path.Combine(app.Environment.WebRootPath, "portadas"));
 
 using (var scope = app.Services.CreateScope())
