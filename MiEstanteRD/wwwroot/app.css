@@ -744,3 +744,88 @@ a {
     justify-content: center;
     text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
 }
+
+/* ===== Detalle del libro (modal al hacer clic en la portada) ===== */
+.lm-cover-click { cursor: pointer; }
+
+.lm-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.lm-modal {
+    position: relative;
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--lm-surface);
+    border: 1px solid var(--lm-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.lm-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--lm-surface-2);
+    border: 1px solid var(--lm-border);
+    color: var(--lm-text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.lm-modal-cover {
+    flex: 0 0 240px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    font-size: 4rem;
+    color: var(--lm-muted);
+}
+
+.lm-modal-cover img {
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.lm-modal-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.lm-modal-title { font-size: 1.4rem; font-weight: 700; margin: 0; }
+
+.lm-modal-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin: 8px 0;
+    font-size: 0.85rem;
+}
+
+.lm-modal-details div { display: flex; flex-direction: column; }
+.lm-modal-details span { color: var(--lm-muted); font-size: 0.75rem; }
+
+.lm-modal-sinopsis-title { font-weight: 700; margin-top: 4px; }
+.lm-modal-sinopsis { color: var(--lm-muted); font-size: 0.9rem; line-height: 1.5; margin: 0; }
+
+.lm-modal-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+
+@media (max-width: 640px) {
+    .lm-modal { flex-direction: column; padding: 18px; }
+    .lm-modal-cover { flex: none; }
+    .lm-modal-cover img { max-height: 40vh; }
+}

@@ -1,6 +1,6 @@
 # Mi Estante RD
 
-Sistema de gestión de librería y tienda en línea hecho con **Blazor Server (.NET 10) + Entity Framework Core + SQLite**.
+Sistema de gestión de librería y tienda en línea hecho con **Blazor Server (.NET 11) + Entity Framework Core + SQL Server**.
 
 ## Usuario y clave para revisar el proyecto
 
@@ -20,7 +20,15 @@ dotnet build
 dotnet run
 ```
 
-La base de datos SQLite (`Data/MiEstanteRD.db`) se crea sola al iniciar, con datos reales de prueba.
+La base de datos SQL Server (`MiEstanteRD`) se crea sola al iniciar, con datos reales de prueba. Por defecto usa **SQL Server LocalDB** (viene con Visual Studio); si usas otra instancia, cambia `ConnectionStrings:ConStr` en `MiEstanteRD/appsettings.json`.
+
+## Estructura
+
+| Proyecto | Contenido |
+|---|---|
+| `MiEstanteRD.Services` | Class library: `Models`, `DAL` (Contexto) y `Services`. Todos los servicios heredan de `IServicesResource`. Se nombra `<Proyecto>.Services`, igual que `INTECH.Services`. |
+| `MiEstanteRD` | Blazor Server (interfaz). Referencia a `MiEstanteRD.Services`. |
+| `MiEstanteRD.Tests` | Pruebas xUnit (usan SQLite en memoria). |
 
 ## Cómo ejecutar las pruebas
 
@@ -74,3 +82,11 @@ Todas las fechas se muestran en formato corto `dd/MM/yyyy`. (Los campos de fecha
 ### Datos de prueba
 Cada opción se entrega con al menos 5 entidades con datos reales: 5 clientes, 5 categorías, 5 editoras, 5 proveedores, 5 métodos de pago, 13 libros dominicanos con portada, 5 entradas (con detalle) y 5 pedidos (con detalle).
 
+## Despliegue en Azure (App Service + Azure SQL)
+
+1. **Runtime:** crea el App Service con **.NET 11** (ya disponible en Windows y Linux).
+2. **Base de datos:** crea antes la base `MiEstanteRD` en Azure SQL y permite el acceso del App Service en el firewall del servidor. La app crea las tablas y los datos de prueba al iniciar.
+3. **Cadena de conexión:** no la pongas en `appsettings.json`. En el App Service ve a *Environment variables > Connection strings*, crea una llamada `ConStr` de tipo `SQLAzure` con algo así:
+   `Server=tcp:<servidor>.database.windows.net,1433;Initial Catalog=MiEstanteRD;User ID=<usuario>;Password=<clave>;Encrypt=True;TrustServerCertificate=False;MultipleActiveResultSets=True`
+4. **Blazor Server:** activa **Web sockets** en *Configuration > General settings* y deja **Session affinity** encendido.
+5. El `appsettings.json` conserva LocalDB solo para ejecutar en tu PC.
