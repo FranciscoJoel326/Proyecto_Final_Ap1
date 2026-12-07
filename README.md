@@ -21,7 +21,6 @@ dotnet run
 ```
 
 La base de datos SQLite (`Data/MiEstanteRD.db`) se crea sola al iniciar, con datos reales de prueba.
-**Si ya tenías una base de datos anterior, borra el archivo `Data/MiEstanteRD.db` para que se genere con los datos y reglas nuevas.**
 
 ## Cómo ejecutar las pruebas
 
@@ -75,4 +74,3 @@ Todas las fechas se muestran en formato corto `dd/MM/yyyy`. (Los campos de fecha
 ### Datos de prueba
 Cada opción se entrega con al menos 5 entidades con datos reales: 5 clientes, 5 categorías, 5 editoras, 5 proveedores, 5 métodos de pago, 13 libros dominicanos con portada, 5 entradas (con detalle) y 5 pedidos (con detalle).
 
-> Nota: por ser un proyecto académico las claves se guardan en texto plano.
